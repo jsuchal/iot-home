@@ -34,12 +34,14 @@ zostáva overený direct streaming a nie je potrebný reflash.
 Po zmene options reštartuj add-on. Zmena výsledného PNG zmení Timestamp,
 takže rámik ho stiahne pri najbližšom prebudení.
 
-## Reálne počasie (0.2.0)
+## Reálne počasie
 
-Vyber `image_source: homeassistant`, `weather_entity: weather.forecast_home`
-a `forecast_type: hourly` (alebo `daily`). Portrétny panel používa naďalej
-`rotation: "90"`. Zobrazí aktuálnu teplotu, vlhkosť, vietor a tri budúce
-predpovede. Chýbajúce hodnoty sú `—`, nie vymyslené nuly. Jednotky preberá z HA.
+Vyber `image_source: homeassistant` a nastav `weather_entity` na svoju
+entitu počasia. Predvolené rozloženie Weatherman vyžaduje
+`forecast_type: hourly`. Ak chceš použiť `forecast_type: daily`,
+nastav aj `layout: classic`. Klasické rozloženie zobrazuje aktuálnu
+teplotu, vlhkosť, vietor a tri budúce predpovede. Jednotky preberá z HA;
+chýbajúce hodnoty zobrazuje ako `—`.
 
 Add-on potrebuje `homeassistant_api: true`. Používa interný Supervisor Core
 proxy a automatický `SUPERVISOR_TOKEN`; do options sa žiadny HA token nevkladá.

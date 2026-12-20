@@ -3,7 +3,8 @@
 Firmware vychádza z [MultiTricker/zivyobraz-fw v3.2](https://github.com/MultiTricker/zivyobraz-fw/tree/v3.2),
 commit `6d0af579ddf4b1ff85debad7dcfefab6449633ac`. Zachovaná atribúcia a licencia
 **CC BY-NC-SA 4.0**; úpravy aj add-on sú pod rovnakou licenciou.
-Bundlované knižnice v `firmware/lib` si ponechávajú vlastné licencie.
+Pribalené knižnice v `firmware/lib` a [bitmapové fonty](firmware/src/fonts/NOTICE.md)
+si ponechávajú vlastné licencie.
 Vydanie nepribaľuje `GxEPD2_4G`. Žiadne z pripravených prostredí ju nepoužíva;
 vlastný štvorodtieňový SPI build (`GRAYSCALE`) nie je súčasťou vydania.
 
@@ -120,8 +121,10 @@ doplnok používa pridelený prístup k HA API, bez ručného zadávania tokenu.
 
 ### Reálne počasie a plánovanie
 
-Add-on podporuje `image_source: homeassistant`,
-`weather_entity: weather.forecast_home` a `forecast_type: hourly|daily`.
+Pre `image_source: homeassistant` nastav `weather_entity` na entitu počasia
+zo svojho Home Assistanta. Predvolený `layout: weatherman` vyžaduje
+`forecast_type: hourly`; denný režim `forecast_type: daily` je dostupný
+s `layout: classic`.
 Získava skutočné dáta cez interný Core API proxy (vyžaduje nové
 `homeassistant_api` oprávnenie), nie cez token uložený v Gite/options.
 Pri výpadku označí posledný uložený snapshot ako zastaraný; bez dát vráti 502.
