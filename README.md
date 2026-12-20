@@ -188,7 +188,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 
 # Rozpočet
 
-| Prístroj | Položka | Množstvo | Celková cena (€) |
+| Prístroj | Položka | Množstvo | Celková cena (v €, ak nie je uvedené inak) |
 | :---- | :---- | :---- | ----: |
 | **Verzia 1.0** |  |  |  |
 | Meranie a ovládanie spotreby elektriny | Gosund EP2 smart plug [https\://www\.alza.sk/gosund-wifi-smart-plug-ep2-2-pack-d6733245.htm](https://www.alza.sk/gosund-wifi-smart-plug-ep2-2-pack-d6733245.htm) (bola akcia za 21e) | 2ks | 21 |
@@ -217,7 +217,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 | Tlačidlo | IKEA SOMRIG | 1 ks | 5,10 |
 | Diaľkové ovládače | IKEA STYRBAR | 2 ks | 20,50 |
 | Meranie elektriny | Shelly 3EM-63T Gen3 | 1 ks | 77,19 |
-| Lokálne ovládanie klímy | M5Stack ATOM Lite C008 + ATOMIC RS485 Base A131 | 1 súprava | – |
+| Lokálne ovládanie klímy | M5Stack ATOM Lite C008 + ATOMIC RS485 Base A131 | 1 súprava | 27,15 USD |
 
 # Prílohy
 
