@@ -72,7 +72,7 @@ Inventár potvrdený podľa zariadení v Home Assistante; chýbajúce ceny ešte
 - 2× IKEA STYRBAR (v HA Remote Control N2; Zigbee/ZHA)
 - 1× Shelly 3EM-63T Gen3 na meranie spotreby elektriny (v HA Shelly 3EM-63 Gen3; lokálna integrácia Shelly); nahradil pôvodný Shelly EM.
 - Umývačka Bosch SMV4EVX08E — lokálne cez [Home Connect Local](https://github.com/vemboy200/homeconnect_local_hass) (HACS, fork), priamo po LAN bez cloudu; cloudová integrácia Home Connect aj cloudové pripojenie na spotrebiči sú vypnuté.
-- Klimatizácia Samsung WINDFREE 3,5 kW COMFORT S2 (zatiaľ SmartThings a závislosť od cloudu; lokálnu alternatívu treba vyskúšať).
+- Klimatizácia Samsung WindFree Comfort S2 3,5 kW (`AR60F12C1AWNEU`) – [lokálne ovládanie cez M5Stack ATOM Lite a RS-485](samsung-ac/). Vnútorná jednotka meria teplotu a vlhkosť v obývačke, vonkajšia teplotu na balkóne, príkon (W) a spotrebu (kWh).
 - Robotický vysávač Roborock s [Valetudo](https://valetudo.cloud/) (lokálne cez MQTT, po rekonštrukcii bytu).
 - 2× vodomer Techem MK Radio 4 (studená a teplá voda; vo wmbusmeters ovládač `mkradio4`): okrem šifrovaných vysielajú aj nešifrované údaje, ktoré HA číta cez W-MBus/MQTT.
 
@@ -92,6 +92,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 - [https\://zivyobraz.eu/](https://zivyobraz.eu/) \- aj firmware od nich  
 - ESPHome na laskakit creva IKEA vindrikning  
   - Zdrojaky [https\://github.com/jsuchal/iot-home](https://github.com/jsuchal/iot-home)
+- [ESPHome Samsung HVAC Bus](https://docs.samsung-hvac.aran.net.tr/wiki/) – [konfigurácia pre M5Stack](samsung-ac/samsung-ac.yaml) na zbernici Samsung NASA.
 - [Valetudo](https://valetudo.cloud/) – lokálne ovládanie robotického vysávača Roborock cez MQTT.
 - [Home Connect Local](https://github.com/vemboy200/homeconnect_local_hass) (HACS, fork) – lokálne ovládanie umývačky Bosch SMV4EVX08E priamo po LAN; cloudová integrácia Home Connect odstránená.
 
@@ -101,9 +102,8 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
   - [x] Overiť odčítanie vodomerov Techem: nešifrované údaje sú dostupné a fungujú v HA bez získavania šifrovacieho kľúča.
   - [x] Spísať zariadenia a integrácie z HA; rozlíšiť lokálne zariadenia a známe cloudové výnimky.
   - [x] Bosch SMV4EVX08E: nasadené [Home Connect Local](https://github.com/vemboy200/homeconnect_local_hass) (fork, HACS) namiesto cloudovej integrácie Home Connect; cloudová integrácia odstránená a cloudové pripojenie na samotnej umývačke vypnuté (`Allow Cloud Connection` off). Profil (openHAB) stiahnutý cez [Home Connect Profile Downloader](https://github.com/bruestel/homeconnect-profile-downloader); umývačka má rezervovanú IP v DHCP. Ešte otestovať prevádzku bez internetu.
-  - [ ] Samsung WINDFREE 3,5 kW COMFORT S2: overiť kompatibilitu s [ESPHome Samsung HVAC Bus](https://docs.samsung-hvac.aran.net.tr/wiki/), potom kúpiť potrebný HW (napr. ESP32 a RS-485 adaptér, až po overení zbernice) a zapojiť/otestovať lokálne ovládanie namiesto SmartThings. Zatiaľ nič nie je nainštalované.
+  - [x] Samsung WindFree: zapojiť M5Stack a overiť zmenu cieľovej teploty aj meranie príkonu a spotreby bez SmartThings.
   - [x] Roborock s [Valetudo](https://valetudo.cloud/) ovládať lokálne cez MQTT (po rekonštrukcii bytu).
-  - [x] Lokálne alternatívy pre väčšinu zariadení sú nasadené; otvorená výnimka zostáva Samsung (uvedená vyššie), Bosch je už lokálne.
   - [ ] Nájsť a otestovať lokálnu náhradu za Živý obraz na e-ink displeji (napr. ESPHome + lokálny dashboard/generovanie obrázka). Živý obraz zatiaľ zostáva; Lovelace Kindle Screensaver je nainštalovaný, ale nepoužíva sa.
   - [ ] Preskúmať alternatívu ku Google Drive zálohám bez straty zálohy mimo domácnosti; pridať obnoviteľnú lokálnu zálohu a otestovať obnovu. Google Drive zatiaľ ponechať.
   - [ ] Doplniť samostatné meranie spotreby elektriny varnej dosky v HA: doska je zapojená na dve fázy, preveriť použitie ďalšieho Shelly 3EM-63T Gen3 a miesto v rozvádzači.
@@ -217,6 +217,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 | Tlačidlo | IKEA SOMRIG | 1 ks | 5,10 |
 | Diaľkové ovládače | IKEA STYRBAR | 2 ks | 20,50 |
 | Meranie elektriny | Shelly 3EM-63T Gen3 | 1 ks | 77,19 |
+| Lokálne ovládanie klímy | M5Stack ATOM Lite C008 + ATOMIC RS485 Base A131 | 1 súprava | – |
 
 # Prílohy
 

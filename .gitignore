@@ -2,3 +2,9 @@
 secrets.yaml
 .esphome/
 *.swp
+
+# Local OpenCode credentials and Home Assistant dashboard backups
+opencode.json
+opencode.jsonc
+opencode.json*.openchamber.backup*
+.opencode/
