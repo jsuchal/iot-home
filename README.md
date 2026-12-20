@@ -10,6 +10,7 @@
 - Bezpečné pripojenie na diaľku cez internet  
 - Blokovanie reklamy a “safe browsing” na filtrovanie cez DNS (pokým decká neprídu na to, ako meniť DNS)  
 - E-ink rámik s [lokálnou predpoveďou počasia z Home Assistanta](#živý-obraz-lokálne)
+- [LED pásik za monitorom](#led-pásik-za-monitorom) kopíruje farby na okrajoch obrazovky
 
 # Obrázky
 
@@ -36,6 +37,18 @@ keď sa obrázok nezmení, rámik displej neprekresľuje.
 [Firmvér, doplnok a postup inštalácie](zivyobraz-local/README.md)
 
 Podprojekt Živý obraz má [vlastnú licenciu a atribúciu](zivyobraz-local/LICENSE).
+
+## LED pásik za monitorom
+
+Za 27″ monitorom mám adresovateľný [LED pásik WS2812B](https://www.wled.sk/rgb-ic-led-pasiky/rgb-ic-led-pasik-ws2812b-smd--5v--60leds-m--ip20--2m/)
+(99 LED, 5 V, 60 LED/m).
+Pásik ovláda doska [LaskaKit ESPwled](https://www.laskakit.cz/laskakit-espwled/)
+(ESP32-C3) s firmvérom [WLED](https://kno.wled.ge/). Vo WLED som nastavil dátový pin `GPIO 5`
+a poradie farieb `GRB`.
+
+![Farebné výseky na monitore a zodpovedajúce farby podsvietenia na stene](images/minx-led.jpg)
+
+[Ako podsvietenie reaguje na zmeny obrazu – video na X](https://x.com/jsuchal/status/2134254625578533320)
 
 # HW
 
@@ -101,6 +114,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
     - ZHA \- [https\://www\.home-assistant.io/integrations/zha/](https://www.home-assistant.io/integrations/zha/)  
     - [https\://github.com/hassio-addons/addon-ssh](https://github.com/hassio-addons/addon-ssh)  
 - [Živý obraz Local](zivyobraz-local/) – upravený firmvér Živého obrazu a lokálny doplnok Home Assistanta.
+- [HyperHDR](https://github.com/awawa-dev/HyperHDR) – beží vo Windowse na počítači Minx. Sníma okraje obrazu a cez Wi-Fi posiela do WLED farby pre jednotlivé LED za monitorom.
 - ESPHome na laskakit creva IKEA vindrikning  
   - Zdrojaky [https\://github.com/jsuchal/iot-home](https://github.com/jsuchal/iot-home)
 - [ESPHome Samsung HVAC Bus](https://docs.samsung-hvac.aran.net.tr/wiki/) – [konfigurácia pre M5Stack](samsung-ac/samsung-ac.yaml) na zbernici Samsung NASA.
@@ -118,6 +132,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
   - [x] Presmerovať e-ink rámik zo služby Živý obraz na [lokálny doplnok Home Assistanta](zivyobraz-local/).
   - [ ] Preskúmať alternatívu ku Google Drive zálohám bez straty zálohy mimo domácnosti; pridať obnoviteľnú lokálnu zálohu a otestovať obnovu. Google Drive zatiaľ ponechať.
   - [ ] Doplniť samostatné meranie spotreby elektriny varnej dosky v HA: doska je zapojená na dve fázy, preveriť použitie ďalšieho Shelly 3EM-63T Gen3 a miesto v rozvádzači.
+  - [ ] Pripojiť radiátorové hlavice IKEA LILJEBAGGE k Home Assistantu cez Matter over Thread a overiť lokálne nastavenie teploty.
 - Zálohovanie  
   - ~~ESPhome zdrojáky na github~~  
 - Security  
@@ -128,6 +143,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 
 ## Kúpiť
 
+- [ ] Radiátorové hlavice IKEA LILJEBAGGE (Matter over Thread)
 - ~~Krátky ethernet kábel \- na centrálu~~  
 - ~~Shelly EM~~  
 - ~~Anténu / mbus stick na merače tepla/vody~~  
@@ -185,6 +201,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 
 # Gotchas
 
+- [LED pásik za monitorom](#led-pásik-za-monitorom) sme najprv zapojili priamo do základnej dosky počítača Minx (MSI B850M GAMING PLUS WIFI6E). Podsvietenie kopírovalo farby obrazu správne, ale jeho obnovovacia frekvencia bola veľmi nízka. Preto sme prešli na LaskaKit ESPwled s WLED, kam HyperHDR posiela farby cez Wi-Fi.
 - Pre programovateľné akcie Aqara H2 bolo potrebné pridať vlastný ZHA quirk; postup a skúsenosť s fungovaním sú v [diskusii k PR #4141](https://github.com/zigpy/zha-device-handlers/pull/4141#issuecomment-4320272080). Bez quirku nemusia byť akcie druhého tlačidla a dlhého stlačenia v HA dostupné.
 - ESPHome po restarte smart plug bol nastaveny, ze sa vypne, prehodil som firmware na to aby sa zapol vzdy (nevypinal umyvacku). Pre agatu zase vhodny restore na predchadzajuci stav a default off.  
 - Vodomery Techem MK Radio 4 (`mkradio4`) reportujú stav raz denne, v prírastkoch po 0,1 m³ (100 litrov). Na sledovanie priebežnej drobnej spotreby sa preto nehodia; zmysel má skôr týždenná alebo mesačná spotreba.
@@ -228,6 +245,10 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 | Diaľkové ovládače | IKEA STYRBAR | 2 ks | 20,50 |
 | Meranie elektriny | Shelly 3EM-63T Gen3 | 1 ks | 77,19 |
 | Lokálne ovládanie klímy | M5Stack ATOM Lite C008 + ATOMIC RS485 Base A131 | 1 súprava | 27,15 USD |
+| [Podsvietenie monitora](#led-pásik-za-monitorom) | LED pásik WS2812B, 5 V, 60 LED/m | 1 ks | 14,99 |
+| | LaskaKit ESPwled (ESP32-C3) | 1 ks | 398–448 Kč |
+
+Ceny pásika WS2812B a dosky ESPwled sú orientačné. Cena dosky závisí od typu antény.
 
 # Prílohy
 
