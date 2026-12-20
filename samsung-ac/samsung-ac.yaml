@@ -1,0 +1,84 @@
+# Samsung AR60F12C1AWNEU — M5Stack ATOM Lite C008 + Atomic RS485 Base A131.
+substitutions:
+  # NASA addresses confirmed in "Discovered devices" on this installation.
+  indoor_address: "20.00.00"
+  outdoor_address: "10.00.00"
+
+esphome:
+  name: samsung-ac-local
+  friendly_name: Samsung AC Local
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+
+# Provision the 2.4 GHz WLAN over USB (Improv Serial).
+wifi:
+  reboot_timeout: 0s
+improv_serial:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source: github://omerfaruk-aran/esphome_samsung_hvac_bus@main
+    components: [samsung_ac]
+
+uart:
+  rx_pin: GPIO22
+  tx_pin: GPIO19
+  baud_rate: 9600
+  parity: EVEN
+
+samsung_ac:
+  debug_log_messages: true
+  debug_log_undefined_messages: true
+  debug_log_messages_on_change: true
+  devices:
+    - address: ${indoor_address}
+      climate:
+        name: "Air Conditioner"
+      capabilities:
+        fan_modes: true
+        vertical_swing: true
+        presets:
+          windfree: true
+      room_temperature:
+        name: "Room Temperature"
+      room_humidity:
+        name: "Room Humidity"
+      indoor_eva_in_temperature:
+        name: "Evaporator Inlet Temperature"
+      indoor_eva_out_temperature:
+        name: "Evaporator Outlet Temperature"
+      filter_warning:
+        name: "Filter Warning"
+      defrosting:
+        name: "Defrosting"
+    - address: ${outdoor_address}
+      outdoor_instantaneous_power:
+        name: "Outdoor Unit Power Draw"
+      outdoor_cumulative_energy:
+        name: "Outdoor Unit Energy Consumption"
+      outdoor_temperature:
+        name: "Outdoor Temperature"
+      outdoor_current:
+        name: "Outdoor Unit Current"
+      outdoor_voltage:
+        name: "Outdoor Unit Voltage"
+      outdoor_operation_odu_mode:
+        name: "Outdoor Unit Operating Mode"
+      outdoor_operation_heatcool:
+        name: "Heating or Cooling"
+      error_code:
+        name: "Outdoor Unit Error Code"

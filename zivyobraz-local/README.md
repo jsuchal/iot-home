@@ -4,6 +4,8 @@ Firmware vychádza z [MultiTricker/zivyobraz-fw v3.2](https://github.com/MultiTr
 commit `6d0af579ddf4b1ff85debad7dcfefab6449633ac`. Zachovaná atribúcia a licencia
 **CC BY-NC-SA 4.0**; úpravy aj add-on sú pod rovnakou licenciou.
 Bundlované knižnice v `firmware/lib` si ponechávajú vlastné licencie.
+Vydanie nepribaľuje `GxEPD2_4G`. Žiadne z pripravených prostredí ju nepoužíva;
+vlastný štvorodtieňový SPI build (`GRAYSCALE`) nie je súčasťou vydania.
 
 ## Hardvér identifikovaný cez USB
 
@@ -90,16 +92,19 @@ ktorému ho dovolíš). SSH prístup netreba sprístupniť internetu.
 3. V konfigurácii nastav `api_key` na **existujúci 8-miestny PIN rámika**
    (reťazec). Vidno ho v pôvodnej konfigurácii/sériových logoch. Nikam ho
    neposielaj; do Gitu patria iba prázdne defaulty.
-4. Ponechaj `image_source: test`, `accent: red`, `sleep_seconds: 360`.
-   Spusť doplnok; log má hlásiť `listening on HTTPS :8443; source=test`.
+4. Pre živé počasie ponechaj `image_source: homeassistant` a zvoľ vlastnú
+   entitu `weather_entity`. Predvolené rozloženie je `weatherman` s `rotation: "90"`.
+   Na prvú kontrolu bez predpovede môžeš prepnúť `image_source: test` a po
+   skúške vrátiť živé počasie. Po uložení nastavení doplnok reštartuj.
 5. V sieťových nastaveniach doplnku sprístupni `8443/tcp` na LAN porte 8443
    (alebo inom voľnom porte). Nastav rámiku `HA_IP:8443` pomocou portálu.
    Použi IP hostiteľa HA, nie interný hostname add-onu ani HA Core port 8123.
 6. Zapni automatické spustenie a rezervuj HA IP v DHCP. Neinštaluj/nenahrádzaj
    žiadnu existujúcu e-ink integráciu či doplnok.
 
-Certifikát a kľúč sa vytvoria v `/data` a prežijú reštart. Doplnok nepotrebuje
-HA API token, Supervisor API ani host networking. `/share` je iba na čítanie.
+Certifikát a kľúč sa vytvoria v `/data` a prežijú reštart. Na živé počasie
+doplnok používa pridelený prístup k HA API, bez ručného zadávania tokenu.
+`/share` je iba na čítanie.
 
 ### Statický obrázok
 
@@ -113,7 +118,7 @@ HA API token, Supervisor API ani host networking. `/share` je iba na čítanie.
   RGB PNG bez interlacingu. Po zmene konfigurácie reštartuj add-on.
 - Chybný zdroj vráti 502 bez timestampu, nie úspešný náhradný obrázok.
 
-### Reálne počasie a plánovanie (add-on 0.3.0)
+### Reálne počasie a plánovanie
 
 Add-on podporuje `image_source: homeassistant`,
 `weather_entity: weather.forecast_home` a `forecast_type: hourly|daily`.
@@ -127,15 +132,12 @@ Alternatíva `window` používa `window_start`, `window_end` a
 `timezone: Europe/Prague` zohľadňuje DST. Ide o relatívne plánovanie cez
 PreciseSleep s odchýlkou spracovania/hodín, nie o presný absolútny budík.
 Podrobnosti, oprávnenia a výpadkové správanie sú v [addon/DOCS.md](addon/DOCS.md).
-Na HA je nasadená verzia 0.3.6 s `layout: weatherman`: aktuálne počasie,
-tri 3-hodinové termíny (dážď alebo vietor, pri bezvetrí prázdne) a tri
-nasledujúce dni. Červené zvýraznenie
-má nastaviteľné prahy <0/>28 °C, >40 km/h a >10 mm/deň; nejde o oficiálne
-meteorologické výstrahy. Súborová statická skúška bola ukončená.
-Oba POST varianty a priamy `/image.png` boli overené na HA s rovnakým
-PNG a Timestamp. Fyzický rámik prevezme novú verziu pri ďalšom prebudení;
-po nasadení 0.3.0 zatiaľ nebol vykonaný USB reštart ani fyzické potvrdenie.
-Nové zmeny nie sú commitnuté podľa pokynu používateľa.
+`layout: weatherman` zobrazuje aktuálne počasie, tri trojhodinové termíny
+a tri nasledujúce dni. Doplnkový údaj je úhrn zrážok alebo rýchlosť vetra;
+pri bezvetrí bez zrážok zostane prázdny. V svetlom režime sa červenou
+zvýrazňujú nastaviteľné prahy: <0/>28 °C, >40 km/h, >4 mm za hodinu
+a >10 mm za deň. Nejde o oficiálne výstrahy. Tmavý režim je čiernobiely.
+Poskytovateľ predpovede môže potrebovať internet.
 
 ### Orientácia na výšku (add-on 0.1.1)
 
@@ -143,7 +145,8 @@ Nové zmeny nie sú commitnuté podľa pokynu používateľa.
 Kompozícia najprv prebieha v logických 480×800 a až potom sa bezstratovo otočí
 na fyzických 800×480 pre firmware. Pre vlastný súbor/URL používaj portrétny
 480×800 zdroj. Zabudovaný test sa v tejto orientácii vykresľuje portrétne.
-Default `"0"` zostáva bezo zmeny; možné sú aj `"180"` a `"270"`.
+Pre statický zdroj a `layout: classic` sú dostupné všetky štyri orientácie.
+Živé rozloženie `weatherman` vyžaduje `"90"` alebo `"270"`.
 Server neposiela hlavičku Rotate, takže funguje pôvodný direct streaming,
 bez nového flashovania či zmeny kódu firmwaru. Po zmene options reštartuj add-on.
 
@@ -203,7 +206,8 @@ privátnu **kompletnú** zálohu možno nahrať na adresu 0 pomocou esptool
 ```sh
 python3 -m pip install -r addon/requirements-dev.txt
 python3 -m unittest discover -s addon/tests -v
-docker build -t zivyobraz-local:0.1.0 addon
+python3 -m unittest discover -s design -v
+docker build -t zivyobraz-local:0.3.7 addon
 ```
 
 Aktuálne dôkazy a otvorené body sú v [EVIDENCE.md](EVIDENCE.md).

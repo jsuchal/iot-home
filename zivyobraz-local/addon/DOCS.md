@@ -3,7 +3,7 @@
 1. Nastav `api_key` na existujúci 8-miestny PIN rámika (reťazec), nie HA API token.
 2. Nová inštalácia má pripravené `layout: weatherman`, `image_source: homeassistant`,
    `display_mode: light`, `rotation: "90"` a plán `06:00/09:00/12:00/15:00/18:00`.
-   Prepínače pre iné režimy (test/URL/súbor) sú v UI skryté; kód ich podporuje.
+   Nastav `weather_entity` na entitu počasia zo svojho Home Assistanta.
 3. Sprístupni port 8443 na LAN a v upravenom firmware nastav server host
    `HA_IP:8443` (bez `https://` alebo `/index.php`).
 4. Spusť doplnok. Log má hlásiť HTTPS :8443 a následne POST s rozlíšením,
@@ -17,16 +17,15 @@
   lokálny zdroj. API PIN sa nikdy neposiela tomuto URL zdroju.
 
 Obrázok sa proporčne škáluje, vycentruje na bielom pozadí a prevedie na tri
-farby. `accent: yellow` je pre iný, žltý panel. Pre režimy `test`/`url`/`file`
-sú príslušné polia v UI zámerne skryté; aktívny je `homeassistant`.
-Po zmene options reštartuj doplnok.
+farby. `accent: yellow` je pre iný, žltý panel. Polia `image_file` a `image_url`
+sa používajú len pri príslušnom zdroji. Po zmene nastavení reštartuj doplnok.
 Server podporuje v1 iba `colorType: 3C`. Na obidva `timestampCheck=0|1`
 vracia celý PNG s `Timestamp` a `PreciseSleep`.
 
 ## Rámik na výšku a rotácia
 
 `rotation` je výber `"0"`, `"90"`, `"180"`, `"270"` stupňov **proti smeru
-hodinových ručičiek**. Default `"0"` zachová pôvodné správanie.
+hodinových ručičiek**. Živé rozloženie Weatherman vyžaduje `"90"` alebo `"270"`.
 Pre portrétny rámik nastav `rotation: "90"`. Súborový/URL obrázok priprav na
 480×800; add-on ho bez straty otočí na natívne 800×480 pre tento panel.
 Zabudovaný test má pre túto orientáciu samostatné portrétne rozloženie.
@@ -84,9 +83,8 @@ update_times:
   - "18:00"
 ```
 
-Ostatné options (vrátane existujúceho PIN) zachovaj. Po zmene konfigurácie
-reštartuj iba tento add-on. `interval` a `window` zostávajú v kóde, ale ich
-polia (`sleep_seconds`, `window_*`) sú v UI skryté; používa sa `daily`.
+Ostatné nastavenia (vrátane existujúceho PIN-u) zachovaj. Po zmene režimu
+uprav jeho polia a reštartuj iba tento doplnok.
 
 Server posiela v `PreciseSleep` sekundy do nasledujúceho termínu, nie budík
 s absolútnym časom. Prebudenie/refresh sa môže oneskoriť o čas spracovania,
@@ -177,7 +175,7 @@ Tmavé pozadie je zámerný výber používateľa. Pôvodný autor upozorňuje n
 možné dlhodobé problémy e-inku pri tmavom zobrazení; používaj zvolený
 niekoľkohodinový plán, nie minútové obnovy. Fonty a ikony majú svoje
 licencie v `assets/`; komerčný Gotham Rounded ani ESPHome YAML sa nekopírujú.
-Pre návrat na overený svetlý obraz stačí `layout: classic` a reštart add-onu.
+Na prepnutie svetlého Weathermana použi `display_mode: light`.
 
 ### Rozloženie a typografia (0.3.5)
 
@@ -209,19 +207,12 @@ a Timestamp, takže frame vykoná refresh pri ďalšom prebudení.
 Po zmene options reštartuj iba tento add-on; netreba flashovať firmware.
 Táto voľba nemení classic rozloženie ani testovací/súborový/URL zdroj.
 
-### Zjednodušené nastavenia (0.3.1)
-
-V konfigurácii sú skryté polia, ktoré aktuálny režim nepoužíva:
-`accent`, `image_url`, `image_file`, `sleep_seconds`,
-`window_start`, `window_end`, `window_interval_minutes`.
-Kód ich naďalej podporuje s rovnakými Defaultmi, takže sa dajú kedykoľvek
-vrátiť do UI. `image_source` a `update_mode` zostávajú prepínateľné.
-
 ## Bezpečnosť
 
 HTTPS self-signed certifikát sa vytvára v privátnom `/data` pri prvom spustení.
 Firmware používa pôvodné upstream `setInsecure()`; dôveruj LAN, port
-nevystavuj internetu. Doplnok nepotrebuje HA/Supervisor API token.
+nevystavuj internetu. Prístup k HA API poskytne Supervisor automaticky;
+token sa do nastavení nevkladá.
 PIN, možnosti doplnku, certifikátový kľúč ani flash/NVS zálohu necommituj.
 
 Ak klient pošle na TLS port obyčajné HTTP alebo odmietne self-signed

@@ -1,5 +1,5 @@
 name: Živý obraz Local
-version: "0.3.6"
+version: "0.3.7"
 slug: zivyobraz_local
 description: Local HTTPS image endpoint for Živý obraz firmware 3.2
 arch:
@@ -20,6 +20,9 @@ map:
 options:
   api_key: ""
   image_source: homeassistant
+  image_url: ""
+  image_file: /share/zivyobraz/image.png
+  accent: red
   layout: weatherman
   display_mode: light
   rotation: "90"
@@ -29,6 +32,10 @@ options:
   weather_stale_minutes: 120
   timezone: Europe/Prague
   update_mode: daily
+  sleep_seconds: 360
+  window_start: "07:00"
+  window_end: "22:00"
+  window_interval_minutes: 30
   update_times:
     - "06:00"
     - "09:00"
@@ -44,6 +51,9 @@ options:
 schema:
   api_key: password
   image_source: list(test|url|file|homeassistant)
+  image_url: str
+  image_file: str
+  accent: list(red|yellow)
   layout: list(classic|weatherman)
   display_mode: list(dark|light)
   rotation: list(0|90|180|270)
@@ -53,6 +63,10 @@ schema:
   weather_stale_minutes: int(1,10080)
   timezone: str
   update_mode: list(interval|daily|window)
+  sleep_seconds: int(60,86400)
+  window_start: str
+  window_end: str
+  window_interval_minutes: int(1,1440)
   update_times:
     - str
   preview_enabled: bool

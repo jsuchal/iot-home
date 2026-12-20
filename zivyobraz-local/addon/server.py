@@ -43,9 +43,10 @@ class Images:
         kind = self.options["image_source"]
         if kind == "homeassistant":
             if self.options.get("layout", "classic") == "weatherman":
-                data = self.weather.read()
+                now = datetime.now(timezone.utc)
+                data = self.weather.read(now)
                 data = prepare_data(self.weather.snapshot, self.weather.snapshot["daily_forecast"],
-                                    now=datetime.now(timezone.utc), options=self.options, data=data)
+                                    now=now, options=self.options, data=data)
                 return Weatherman(display_mode=self.options.get("display_mode", "dark")).render(data)
             return Components(self.options.get("font_dir", "/usr/share/fonts/truetype/dejavu"),
                               portrait=size[1] > size[0]).render(self.weather.read())
@@ -281,7 +282,8 @@ def load_options(path):
         raise ValueError("layout must be classic or weatherman")
     if options["display_mode"] not in ("dark", "light"):
         raise ValueError("display_mode must be dark or light")
-    if options["layout"] == "weatherman" and (options["forecast_type"] != "hourly" or options["rotation"] not in ("90", "270")):
+    if (options["image_source"] == "homeassistant" and options["layout"] == "weatherman"
+            and (options["forecast_type"] != "hourly" or options["rotation"] not in ("90", "270"))):
         raise ValueError("weatherman requires hourly forecast and portrait rotation 90/270")
     for key, low, high in (("cold_below_c", -80, 60), ("hot_above_c", -80, 60),
                            ("wind_above_kmh", 0, 300), ("rain_above_mm_day", 0, 1000),

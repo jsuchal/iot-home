@@ -40,9 +40,7 @@ class LiveWeathermanTests(unittest.TestCase):
         with patch("weather.api", side_effect=[self.state, self.response(self.hourly), self.response(self.daily)]), \
              patch("server.datetime") as clock:
             clock.now.return_value = self.now
-            # Align Weather's fetch/compose time too, without replacing datetime parsing.
-            with patch.object(images.weather, "read", wraps=lambda: images.weather.__class__.read(images.weather, self.now)):
-                data, timestamp = images.render(800, 480)
+            data, timestamp = images.render(800, 480)
         image = Image.open(io.BytesIO(data))
         self.assertEqual(image.size, (800, 480))
         self.assertEqual(set(image.getdata()), {(0, 0, 0), (255, 255, 255)})
@@ -57,6 +55,41 @@ class LiveWeathermanTests(unittest.TestCase):
         self.assertFalse(composed["demo"])
         self.assertTrue(composed["forecast"][0]["wind_warning"])
         self.assertTrue(composed["daily"][0]["rain_warning"])
+
+    def test_render_succeeds_when_forecast_slot_passes_during_fetch(self):
+        before_slot = datetime.fromisoformat("2026-10-11T09:59:59+00:00")
+        at_slot = datetime.fromisoformat("2026-10-11T10:00:00+00:00")
+        images = Images(self.options)
+        read = images.weather.read
+        with patch("weather.api", side_effect=[self.state, self.response(self.hourly), self.response(self.daily)]), \
+             patch("server.datetime") as clock:
+            clock.now.return_value = before_slot
+
+            def finish_fetch(now=None):
+                output = read(now or before_slot)
+                clock.now.return_value = at_slot
+                return output
+
+            with patch.object(images.weather, "read", side_effect=finish_fetch):
+                try:
+                    body, _ = images.render(800, 480)
+                except KeyError as error:
+                    self.fail(f"A valid forecast was lost across the time boundary: {error}")
+        with Image.open(io.BytesIO(body)) as image:
+            self.assertEqual(image.size, (800, 480))
+
+    def test_repeated_local_hour_keeps_each_forecasts_own_wind(self):
+        now = datetime.fromisoformat("2026-10-25T00:00:00+02:00")
+        snapshot = self.snapshot()
+        snapshot["fetched"] = now.isoformat()
+        snapshot["forecast"] = [
+            {"datetime": "2026-10-25T02:00:00+02:00", "temperature": 5, "wind_speed": 12},
+            {"datetime": "2026-10-25T02:00:00+01:00", "temperature": 6, "wind_speed": 19},
+            {"datetime": "2026-10-25T03:00:00+01:00", "temperature": 7, "wind_speed": 22},
+        ]
+        data = prepare_data(snapshot, [], now, self.options | {"forecast_step_hours": "1"})
+        self.assertEqual([entry["label"] for entry in data["forecast"]], ["02:00", "02:00", "03:00"])
+        self.assertEqual([entry["wind"] for entry in data["forecast"]], ["12 km/h", "19 km/h", "22 km/h"])
 
     def test_day_names_are_larger_than_labels_without_truncation(self):
         data = prepare_data(self.snapshot(), self.daily, self.now, self.options)
@@ -200,6 +233,18 @@ class LiveWeathermanTests(unittest.TestCase):
                 path.write_text(json.dumps(self.options | {"api_key": "test-key"} | change))
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     load_options(path)
+
+    def test_static_source_supports_landscape_with_saved_weatherman_layout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "options.json"
+            path.write_text(json.dumps(self.options | {"api_key": "test-key", "image_source": "test", "rotation": "0"}))
+            try:
+                options = load_options(path)
+            except ValueError as error:
+                self.fail(f"Built-in test image should remain available in landscape: {error}")
+        body, _ = Images(options).render(800, 480)
+        with Image.open(io.BytesIO(body)) as image:
+            self.assertEqual(image.size, (800, 480))
 
     def test_dark_mode_is_monochrome_and_light_preserves_highlights(self):
         data = prepare_data(self.snapshot(), self.daily, self.now, self.options)

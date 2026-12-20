@@ -139,13 +139,9 @@ def prepare_data(snapshot, daily_forecast, now=None, options=None, data=None):
     def temperature_warning(value):
         return temperature_color(celsius(value, attributes.get("temperature_unit")), cold, hot) == RED
     data["weather"]["temperature_warning"] = temperature_warning(attributes.get("temperature"))
-    future = {}
-    for entry in snapshot["forecast"]:
-        dt = datetime.fromisoformat(entry["datetime"])
-        if dt > now:
-            future.setdefault(dt.astimezone(zone).strftime("%H:%M"), entry)
+    forecast_by_time = {entry["datetime"]: entry for entry in snapshot["forecast"]}
     for entry in data["forecast"]:
-        raw = future[entry["label"]]
+        raw = forecast_by_time[entry["datetime"]]
         entry["condition"] = raw.get("condition", "unknown")
         entry["temperature_value"] = raw.get("temperature")
         entry["temperature_warning"] = temperature_warning(raw.get("temperature"))

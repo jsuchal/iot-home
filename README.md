@@ -9,7 +9,7 @@
 - Meranie odberu vody cez anténu  
 - Bezpečné pripojenie na diaľku cez internet  
 - Blokovanie reklamy a “safe browsing” na filtrovanie cez DNS (pokým decká neprídu na to, ako meniť DNS)  
-- “Zivy obraz” s predpovedou počasia \- e-ink \- [https\://x.com/jsuchal/status/1753131358975565989](https://x.com/jsuchal/status/1753131358975565989)
+- E-ink rámik s [lokálnou predpoveďou počasia z Home Assistanta](#živý-obraz-lokálne)
 
 # Obrázky
 
@@ -23,9 +23,19 @@ Spotreba elektriny:
 
 ![Energetický dashboard v Home Assistante](images/energy-dashboard.png)
 
-## Živý obraz
+## Živý obraz lokálne
 
-![E-ink displej so Živým obrazom](images/zivy-obraz.png)
+Pôvodný trojfarebný e-ink rámik teraz sťahuje obrázok priamo z Home Assistanta
+po domácej Wi-Fi. Doplnok zobrazuje aktuálne počasie, tri najbližšie
+trojhodinové termíny a predpoveď na tri dni. Má svetlý aj tmavý režim;
+keď sa obrázok nezmení, rámik displej neprekresľuje.
+
+![Trojfarebný e-ink rámik s lokálnou predpoveďou z Home Assistanta](images/zivy-obraz-local.jpg)
+
+[Ako som rámik prerobil – vlákno na X](https://x.com/jsuchal/status/2109289929003937909) ·
+[Firmvér, doplnok a postup inštalácie](zivyobraz-local/README.md)
+
+Podprojekt Živý obraz má [vlastnú licenciu a atribúciu](zivyobraz-local/LICENSE).
 
 # HW
 
@@ -72,11 +82,12 @@ Inventár potvrdený podľa zariadení v Home Assistante; chýbajúce ceny ešte
 - 2× IKEA STYRBAR (v HA Remote Control N2; Zigbee/ZHA)
 - 1× Shelly 3EM-63T Gen3 na meranie spotreby elektriny (v HA Shelly 3EM-63 Gen3; lokálna integrácia Shelly); nahradil pôvodný Shelly EM.
 - Umývačka Bosch SMV4EVX08E — lokálne cez [Home Connect Local](https://github.com/vemboy200/homeconnect_local_hass) (HACS, fork), priamo po LAN bez cloudu; cloudová integrácia Home Connect aj cloudové pripojenie na spotrebiči sú vypnuté.
-- Klimatizácia Samsung WINDFREE 3,5 kW COMFORT S2 (zatiaľ SmartThings a závislosť od cloudu; lokálnu alternatívu treba vyskúšať).
+- Klimatizácia Samsung WindFree Comfort S2 3,5 kW (`AR60F12C1AWNEU`) – [lokálne ovládanie cez M5Stack ATOM Lite a RS-485](samsung-ac/). Vnútorná jednotka meria teplotu a vlhkosť v obývačke, vonkajšia teplotu na balkóne, príkon (W) a spotrebu (kWh).
 - Robotický vysávač Roborock s [Valetudo](https://valetudo.cloud/) (lokálne cez MQTT, po rekonštrukcii bytu).
 - 2× vodomer Techem MK Radio 4 (studená a teplá voda; vo wmbusmeters ovládač `mkradio4`): okrem šifrovaných vysielajú aj nešifrované údaje, ktoré HA číta cez W-MBus/MQTT.
 
-Živý obraz pre e-ink displej zostáva v prevádzke. Lovelace Kindle Screensaver je v HA nainštalovaný, ale momentálne sa nepoužíva; hľadám lokálnu náhradu za Živý obraz.
+Rámik Živý obraz používa lokálny doplnok v HA. Poskytovateľ predpovede v HA
+môže potrebovať internet; samotný rámik sa na cloud Živého obrazu nepripája.
 
 Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedomými cloudovými výnimkami. Cieľom je, aby domáce ovládanie fungovalo lokálne aj bez internetu; vzdialený prístup a záloha mimo domácnosti môžu vyžadovať externú infraštruktúru.
 
@@ -89,9 +100,10 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
       - Potrebuje [https\://www\.home-assistant.io/integrations/mqtt](https://www.home-assistant.io/integrations/mqtt)  
     - ZHA \- [https\://www\.home-assistant.io/integrations/zha/](https://www.home-assistant.io/integrations/zha/)  
     - [https\://github.com/hassio-addons/addon-ssh](https://github.com/hassio-addons/addon-ssh)  
-- [https\://zivyobraz.eu/](https://zivyobraz.eu/) \- aj firmware od nich  
+- [Živý obraz Local](zivyobraz-local/) – upravený firmvér Živého obrazu a lokálny doplnok Home Assistanta.
 - ESPHome na laskakit creva IKEA vindrikning  
   - Zdrojaky [https\://github.com/jsuchal/iot-home](https://github.com/jsuchal/iot-home)
+- [ESPHome Samsung HVAC Bus](https://docs.samsung-hvac.aran.net.tr/wiki/) – [konfigurácia pre M5Stack](samsung-ac/samsung-ac.yaml) na zbernici Samsung NASA.
 - [Valetudo](https://valetudo.cloud/) – lokálne ovládanie robotického vysávača Roborock cez MQTT.
 - [Home Connect Local](https://github.com/vemboy200/homeconnect_local_hass) (HACS, fork) – lokálne ovládanie umývačky Bosch SMV4EVX08E priamo po LAN; cloudová integrácia Home Connect odstránená.
 
@@ -101,10 +113,9 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
   - [x] Overiť odčítanie vodomerov Techem: nešifrované údaje sú dostupné a fungujú v HA bez získavania šifrovacieho kľúča.
   - [x] Spísať zariadenia a integrácie z HA; rozlíšiť lokálne zariadenia a známe cloudové výnimky.
   - [x] Bosch SMV4EVX08E: nasadené [Home Connect Local](https://github.com/vemboy200/homeconnect_local_hass) (fork, HACS) namiesto cloudovej integrácie Home Connect; cloudová integrácia odstránená a cloudové pripojenie na samotnej umývačke vypnuté (`Allow Cloud Connection` off). Profil (openHAB) stiahnutý cez [Home Connect Profile Downloader](https://github.com/bruestel/homeconnect-profile-downloader); umývačka má rezervovanú IP v DHCP. Ešte otestovať prevádzku bez internetu.
-  - [ ] Samsung WINDFREE 3,5 kW COMFORT S2: overiť kompatibilitu s [ESPHome Samsung HVAC Bus](https://docs.samsung-hvac.aran.net.tr/wiki/), potom kúpiť potrebný HW (napr. ESP32 a RS-485 adaptér, až po overení zbernice) a zapojiť/otestovať lokálne ovládanie namiesto SmartThings. Zatiaľ nič nie je nainštalované.
+  - [x] Samsung WindFree: zapojiť M5Stack a overiť zmenu cieľovej teploty aj meranie príkonu a spotreby bez SmartThings.
   - [x] Roborock s [Valetudo](https://valetudo.cloud/) ovládať lokálne cez MQTT (po rekonštrukcii bytu).
-  - [x] Lokálne alternatívy pre väčšinu zariadení sú nasadené; otvorená výnimka zostáva Samsung (uvedená vyššie), Bosch je už lokálne.
-  - [ ] Nájsť a otestovať lokálnu náhradu za Živý obraz na e-ink displeji (napr. ESPHome + lokálny dashboard/generovanie obrázka). Živý obraz zatiaľ zostáva; Lovelace Kindle Screensaver je nainštalovaný, ale nepoužíva sa.
+  - [x] Presmerovať e-ink rámik zo služby Živý obraz na [lokálny doplnok Home Assistanta](zivyobraz-local/).
   - [ ] Preskúmať alternatívu ku Google Drive zálohám bez straty zálohy mimo domácnosti; pridať obnoviteľnú lokálnu zálohu a otestovať obnovu. Google Drive zatiaľ ponechať.
   - [ ] Doplniť samostatné meranie spotreby elektriny varnej dosky v HA: doska je zapojená na dve fázy, preveriť použitie ďalšieho Shelly 3EM-63T Gen3 a miesto v rozvádzači.
 - Zálohovanie  
@@ -114,7 +125,6 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
     - separé AP z RPI3?  
     - Vlan? Iot jail  
     - Kewo?  
-- Lokálny e-ink displej namiesto [Živého obrazu](https://zivyobraz.eu/) – pozri TODO verzie 3.0 vyššie.
 
 ## Kúpiť
 
@@ -188,7 +198,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 
 # Rozpočet
 
-| Prístroj | Položka | Množstvo | Celková cena (€) |
+| Prístroj | Položka | Množstvo | Celková cena (v €, ak nie je uvedené inak) |
 | :---- | :---- | :---- | ----: |
 | **Verzia 1.0** |  |  |  |
 | Meranie a ovládanie spotreby elektriny | Gosund EP2 smart plug [https\://www\.alza.sk/gosund-wifi-smart-plug-ep2-2-pack-d6733245.htm](https://www.alza.sk/gosund-wifi-smart-plug-ep2-2-pack-d6733245.htm) (bola akcia za 21e) | 2ks | 21 |
@@ -217,6 +227,7 @@ Tailscale na prístup zvonku a Google Drive na zálohy zatiaľ zostávajú vedom
 | Tlačidlo | IKEA SOMRIG | 1 ks | 5,10 |
 | Diaľkové ovládače | IKEA STYRBAR | 2 ks | 20,50 |
 | Meranie elektriny | Shelly 3EM-63T Gen3 | 1 ks | 77,19 |
+| Lokálne ovládanie klímy | M5Stack ATOM Lite C008 + ATOMIC RS485 Base A131 | 1 súprava | 27,15 USD |
 
 # Prílohy
 

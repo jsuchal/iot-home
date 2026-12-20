@@ -44,7 +44,7 @@ or `-DUSE_CLIENT_HTTPS` compiler flag. Default value is `https` variant.
 ```c
 // #define SENSOR
 ```
-5. Display type has to be changed in **display.h** In the case of GRAYSCALE, you must remove `zinggjm/GxEPD2` from **platformio.ini** (just comment it out), otherwise there will be a library collision and the code will not work. In that case, `lib/GxEPD2_4G` will be used. For other displays (BW, 3C, 7C), leave `zinggjm/GxEPD2` active, you don't need to do anything with the 4G version.
+5. Choose the display type in `display.h` and the associated PlatformIO flags. Standard BW, 3C and 7C SPI builds use `zinggjm/GxEPD2`. This repository does not bundle `GxEPD2_4G` and does not provide a ready-to-build SPI `GRAYSCALE` profile. The parallel 8-gray `sverio_paperboard_epdiy` profile uses a separate epdiy driver.
 ```c
 #define COLOR_TYPE=BW           // black and white
 // #define COLOR_TYPE=3C        // 3 colors - black, white and red/yellow

@@ -142,7 +142,8 @@ class Weather:
             detail = "Zrážky " + number(entry.get("precipitation"), " " + attr.get("precipitation_unit", ""), 1)
             if snapshot["kind"] == "daily":
                 detail = "Min " + number(entry.get("templow"), unit) + " · " + detail
-            entries.append({"label": label, "icon": entry_icon, "temperature": temperature, "detail": detail})
+            entries.append({"datetime": entry["datetime"], "label": label, "icon": entry_icon,
+                            "temperature": temperature, "detail": detail})
             if len(entries) == 3:
                 break
         return {"heading": "POČASIE", "date": local.strftime("%d.%m.%Y"), "demo": False,

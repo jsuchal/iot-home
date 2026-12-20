@@ -1,3 +1,10 @@
+# 0.3.7
+
+- Vykreslenie používa jeden referenčný čas. Prechod cez celý čas predpovede
+  už nevyvolá chybu; termíny sa párujú podľa celého dátumu a času aj pri konci letného času.
+- Nastavenia URL, súborov a intervalov sú opäť dostupné v konfigurácii HA.
+  Portrétnu orientáciu vyžaduje iba živé rozloženie Weatherman.
+
 # 0.3.6
 
 - Plán aktualizácií zmenený na 06:00, 09:00, 12:00, 15:00 a 18:00
